@@ -1,0 +1,14 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Comparo.UI.Avalonia.Dialogs.FindDialog"
+        Width="320" Height="160"
+        Title="Find">
+  <StackPanel Margin="12" Spacing="8">
+    <TextBlock Text="Find text:"/>
+    <TextBox x:Name="FindBox"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="Find Next" IsDefault="True" Click="OnFindNext"/>
+      <Button Content="Close" IsCancel="True"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

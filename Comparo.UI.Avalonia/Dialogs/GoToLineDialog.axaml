@@ -1,0 +1,14 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Comparo.UI.Avalonia.Dialogs.GoToLineDialog"
+        Width="280" Height="140"
+        Title="Go to Line">
+  <StackPanel Margin="12" Spacing="8">
+    <TextBlock Text="Line number:"/>
+    <TextBox x:Name="LineBox" Width="120"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="OK" IsDefault="True" Click="OnOk"/>
+      <Button Content="Cancel" IsCancel="True"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

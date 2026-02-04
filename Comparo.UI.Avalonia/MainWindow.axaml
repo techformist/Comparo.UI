@@ -1,0 +1,118 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Comparo.UI.Avalonia.ViewModels"
+        xmlns:controls="using:Comparo.UI.Common.Controls"
+        xmlns:render="using:Comparo.UI.Common.Rendering"
+        x:Class="Comparo.UI.Avalonia.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Comparo - File Comparison Tool"
+        Width="1200"
+        Height="800"
+        MinWidth="800"
+        MinHeight="600">
+
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Ctrl+1" Command="{Binding OpenLeftFileCommand}" />
+        <KeyBinding Gesture="Ctrl+2" Command="{Binding OpenRightFileCommand}" />
+        <KeyBinding Gesture="Ctrl+F" Command="{Binding FindCommand}" />
+        <KeyBinding Gesture="Ctrl+G" Command="{Binding GoToLineCommand}" />
+        <KeyBinding Gesture="Ctrl+N" Command="{Binding NextDiffCommand}" />
+        <KeyBinding Gesture="Ctrl+P" Command="{Binding PreviousDiffCommand}" />
+        <KeyBinding Gesture="Ctrl+E" Command="{Binding ExportDiffCommand}" />
+        <KeyBinding Gesture="Ctrl+R" Command="{Binding CompareFilesCommand}" />
+        <KeyBinding Gesture="F5" Command="{Binding CompareFilesCommand}" />
+    </Window.KeyBindings>
+
+    <DockPanel>
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_File">
+                <MenuItem Header="_Open Comparison..." Command="{Binding OpenLeftFileCommand}" InputGesture="Ctrl+O" />
+                <MenuItem Header="_Export Diff..." Command="{Binding ExportDiffCommand}" InputGesture="Ctrl+E" />
+                <Separator />
+                <Separator />
+                <MenuItem Header="_Exit" InputGesture="Alt+F4" />
+            </MenuItem>
+            <MenuItem Header="_View">
+                <MenuItem Header="_Next Difference" Command="{Binding NextDiffCommand}" InputGesture="Ctrl+N" />
+                <MenuItem Header="_Previous Difference" Command="{Binding PreviousDiffCommand}" InputGesture="Ctrl+P" />
+                <Separator />
+                <MenuItem Header="_Go to Line..." Command="{Binding GoToLineCommand}" InputGesture="Ctrl+G" />
+                <MenuItem Header="_Find..." Command="{Binding FindCommand}" InputGesture="Ctrl+F" />
+            </MenuItem>
+            <MenuItem Header="_Tools">
+                <MenuItem Header="_Settings..." Command="{Binding OpenSettingsCommand}" />
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="_Keyboard Shortcuts" />
+                <MenuItem Header="_About" />
+            </MenuItem>
+        </Menu>
+
+         <Border DockPanel.Dock="Bottom" Background="{DynamicResource SystemChromeLowColor}" Padding="8">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="{DynamicResource SystemControlForegroundBaseHighBrush}" VerticalAlignment="Center" />
+                <ProgressBar Value="{Binding ProgressValue}" 
+                             Width="150" 
+                             Height="16" 
+                             IsVisible="{Binding IsComparing}"
+                             IsIndeterminate="{Binding IsComparing}" />
+            </StackPanel>
+        </Border>
+
+        <Grid ColumnDefinitions="*,5,*,20" RowDefinitions="Auto,Auto,*">
+            <Border Grid.Row="0" Grid.Column="0" Background="{DynamicResource SystemChromeLowColor}" Padding="10" CornerRadius="4,4,0,0">
+                <DockPanel>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="{Binding LeftFilePath}" Foreground="{DynamicResource SystemControlForegroundBaseMediumLowBrush}" VerticalAlignment="Center" FontSize="11" TextTrimming="CharacterEllipsis" />
+                        <Button Grid.Column="1" Content="Open..." Command="{Binding OpenLeftFileCommand}" Margin="10,0,0,0" Padding="8,4" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}" Background="Transparent" Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+                    </Grid>
+                </DockPanel>
+            </Border>
+
+            <GridSplitter Grid.Column="1" Grid.Row="2" Background="{DynamicResource SystemChromeMediumColor}" ResizeDirection="Columns" />
+
+            <Border Grid.Row="0" Grid.Column="2" Background="{DynamicResource SystemChromeLowColor}" Padding="10" CornerRadius="0,4,0,0">
+                <DockPanel>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="{Binding RightFilePath}" Foreground="{DynamicResource SystemControlForegroundBaseMediumLowBrush}" VerticalAlignment="Center" FontSize="11" TextTrimming="CharacterEllipsis" />
+                        <Button Grid.Column="1" Content="Open..." Command="{Binding OpenRightFileCommand}" Margin="10,0,0,0" Padding="8,4" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}" Background="Transparent" Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+                    </Grid>
+                </DockPanel>
+            </Border>
+
+            <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8" Margin="0,4,0,4">
+                <Button Content="◀ Prev" Command="{Binding PreviousDiffCommand}" Padding="8,4" IsEnabled="{Binding !IsComparing}" />
+                <TextBlock Text="{Binding DiffStatus}" VerticalAlignment="Center" />
+                <Button Content="Next ▶" Command="{Binding NextDiffCommand}" Padding="8,4" IsEnabled="{Binding !IsComparing}" />
+                <Button Content="Compare" Command="{Binding CompareFilesCommand}" Padding="8,4" IsEnabled="{Binding CanCompare}" Margin="20,0,0,0" />
+            </StackPanel>
+
+            <controls:SynchronizedScrollView x:Name="SyncView" Grid.Row="2" Grid.ColumnSpan="3">
+                <controls:SynchronizedScrollView.LeftView>
+                    <render:VirtualTextView Lines="{Binding LeftLines}" FileExtension="{Binding LeftFileExtension}" />
+                </controls:SynchronizedScrollView.LeftView>
+                <controls:SynchronizedScrollView.RightView>
+                    <render:VirtualTextView Lines="{Binding RightLines}" FileExtension="{Binding RightFileExtension}" />
+                </controls:SynchronizedScrollView.RightView>
+            </controls:SynchronizedScrollView>
+            <ScrollBar Orientation="Vertical"
+                       Grid.Row="2"
+                       Grid.Column="3"
+                       Minimum="0"
+                       Maximum="1"
+                       Value="{Binding ElementName=SyncView, Path=ScrollPercent, Mode=TwoWay}"
+                       SmallChange="0.01"
+                       LargeChange="0.1"
+                       Background="Transparent"
+                       BorderThickness="0"
+                       Width="18" />
+
+            <controls:OverviewMap Grid.Row="2"
+                                  Grid.Column="3"
+                                  Width="18"
+                                  Margin="0,0,0,40"
+                                  Model="{Binding CurrentDiff}" />
+        </Grid>
+    </DockPanel>
+
+</Window>
